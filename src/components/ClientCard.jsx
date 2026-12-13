@@ -1,7 +1,7 @@
 export default function ClientCard({ client, onRemove, onToggle }) {
   // TODO 5: проверьте передачу функций и id в обработчиках кнопок
   return <article className="client-row">
-    <div>
+    <div style={{ overflowWrap: "anywhere", maxWidth: "100%" }}>
       <strong>{client.name}</strong>
       <p className="muted" style={{ margin: "5px 0" }}>{client.email}</p>
       <span className="pill">{client.active ? "Активен" : "Неактивен"}</span>
