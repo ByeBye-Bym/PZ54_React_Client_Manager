@@ -25,17 +25,44 @@ export default function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [query, setQuery] = useState("");
+  const [onlyActive, setOnlyActive] = useState(false);
 
   // TODO 1: проверка полей и добавление нового клиента
   const handleAdd = (event) => {
     event.preventDefault();
+    if (!name.trim() || !email.trim()) return;
+
+    const newClient = {
+      id: crypto.randomUUID(),
+      name: name.trim(),
+      email: email.trim(),
+      active: true,
+    };
+
+    setClients((prev) => [...prev, newClient]);
+    setName("");
+    setEmail("");
   };
   // TODO 2: удаление клиента по id через filter
-  const handleRemove = (id) => {};
+  const handleRemove = (id) => {
+    setClients((prev) => prev.filter((client) => client.id !== id));
+  };
   // TODO 3: изменение статуса через map и новый объект
-  const toggleStatus = (id) => {};
+  const toggleStatus = (id) => {
+    setClients((prev) =>
+      prev.map((client) =>
+        client.id === id ? { ...client, active: !client.active } : client
+      )
+    );
+  };
   // TODO 4: поиск по имени через filter и includes
-  const visibleClients = clients;
+  let visibleClients = clients.filter((client) =>
+    client.name.toLowerCase().includes(query.toLowerCase())
+  );
+
+  if (onlyActive) {
+    visibleClients = visibleClients.filter((client) => client.active);
+  }
 
   return (
     <main className="shell">
@@ -66,7 +93,9 @@ export default function App() {
               placeholder="client@example.com"
             />
           </div>
-          <button type="submit">Добавить</button>
+          <button type="submit" title="Это все матрица. Реальных клиентов нет">
+            Добавить
+          </button>
         </form>
         <div className="toolbar" style={{ marginTop: 26 }}>
           <div className="field" style={{ flex: 1, minWidth: 220 }}>
@@ -78,6 +107,15 @@ export default function App() {
               placeholder="Начните вводить имя"
             />
           </div>
+          <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <input
+              type="checkbox"
+              checked={onlyActive}
+              onChange={(e) => setOnlyActive(e.target.checked)}
+              style={{ width: "auto" }}
+            />
+            Только активные
+          </label>
           <span className="pill">Всего клиентов: {clients.length}</span>
         </div>
         <div aria-live="polite">
